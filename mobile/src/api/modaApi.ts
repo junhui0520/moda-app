@@ -1,4 +1,4 @@
-// src/api/modaApi.ts — docs/api-spec.md v1.2 API 10종 + 헬스체크 호출 함수
+// src/api/modaApi.ts — docs/api-spec.md v1.3 API 12종(실시간 분석 ③-L·④-L 포함) + 부가 API 호출 함수
 
 import { apiRequest, buildMockHeaders, createImageFormData } from './client';
 import type {
@@ -10,6 +10,7 @@ import type {
   FaceAnalysisData,
   GuestSessionData,
   GuestSessionRequest,
+  LiveMeasurement,
   MockHeadersConfig,
   ProfileInputData,
   ProfileInputRequest,
@@ -86,6 +87,40 @@ export const modaApi = {
       networkUnavailableCode: 'AI_SERVER_UNAVAILABLE',
     });
   },
+
+  // ③-L 얼굴 실시간 분석 (측정 페이지 payload JSON 그대로 전송, 사진 없음)
+  analyzeFaceLive: (
+    sessionId: string,
+    payload: LiveMeasurement,
+    mock?: MockHeadersConfig,
+    baseUrl?: string,
+  ) =>
+    apiRequest<FaceAnalysisData>(`/api/v1/sessions/${sessionId}/analyze/face/live`, {
+      method: 'POST',
+      body: payload,
+      headers: buildMockHeaders(mock, 'face'),
+      baseUrl,
+      timeoutMs: 30_000,
+      timeoutCode: 'AI_TIMEOUT',
+      networkUnavailableCode: 'AI_SERVER_UNAVAILABLE',
+    }),
+
+  // ④-L 체형 실시간 분석 (측정 페이지 payload JSON 그대로 전송, 키는 백엔드 세션 값 사용)
+  analyzeBodyLive: (
+    sessionId: string,
+    payload: LiveMeasurement,
+    mock?: MockHeadersConfig,
+    baseUrl?: string,
+  ) =>
+    apiRequest<BodyAnalysisData>(`/api/v1/sessions/${sessionId}/analyze/body/live`, {
+      method: 'POST',
+      body: payload,
+      headers: buildMockHeaders(mock, 'body'),
+      baseUrl,
+      timeoutMs: 30_000,
+      timeoutCode: 'AI_TIMEOUT',
+      networkUnavailableCode: 'AI_SERVER_UNAVAILABLE',
+    }),
 
   // ⑤ 결과 조회 (유형 + 헤어 2종 + 패션 3종)
   getResult: (sessionId: string, baseUrl?: string) =>

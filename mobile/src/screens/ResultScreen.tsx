@@ -32,7 +32,9 @@ const HORIZONTAL_PADDING = 20;
 
 export function ResultScreen({ navigation }: Props) {
   const { width: screenWidth } = useWindowDimensions();
-  const cardWidth = Math.min(screenWidth - HORIZONTAL_PADDING * 2 - 20, 380);
+  const cardWidth = Math.min(screenWidth - HORIZONTAL_PADDING * 2 - 16, 390);
+  // 카드 내부 1px 테두리 제외 1:1 정사각형 크기(원본 헤어·코디 사진이 모두 1254×1254 정사각형)
+  const cardImageSize = Math.round(cardWidth - 2);
   const snapInterval = cardWidth + CARD_GAP;
 
   const {
@@ -318,7 +320,8 @@ export function ResultScreen({ navigation }: Props) {
                 label={hair.name}
                 rank={hair.rank}
                 total={result.hairStyles.length}
-                height={210}
+                width={cardImageSize}
+                height={cardImageSize}
               />
               <View style={styles.lookCardBody}>
                 <Text style={styles.lookName}>{hair.name}</Text>
@@ -400,7 +403,8 @@ export function ResultScreen({ navigation }: Props) {
                 label={fashion.name}
                 rank={fashion.rank}
                 total={result.fashionStyles.length}
-                height={230}
+                width={cardImageSize}
+                height={cardImageSize}
               />
               <View style={styles.lookCardBody}>
                 <Text style={styles.lookName}>{fashion.name}</Text>

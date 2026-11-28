@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -23,6 +24,8 @@ import { StyleThumb } from '../components/StyleImageCard';
 import type { RootStackParamList } from '../navigation/types';
 import { useSessionStore } from '../store/useSessionStore';
 import { colors, radius } from '../theme/theme';
+
+const MODA_LOGO = require('../../assets/moda-logo.png');
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Chat'>;
 
@@ -256,7 +259,7 @@ export function ChatScreen({ navigation }: Props) {
             {welcomeMessage ? (
               <View style={styles.assistantRow}>
                 <View style={styles.botBadge}>
-                  <Text style={styles.botBadgeText}>M</Text>
+                  <Image source={MODA_LOGO} style={styles.botBadgeImg} resizeMode="contain" />
                 </View>
                 <View style={styles.assistantBubble}>
                   <Text style={styles.assistantText}>{welcomeMessage}</Text>
@@ -288,7 +291,7 @@ export function ChatScreen({ navigation }: Props) {
               ) : (
                 <View key={msg.messageId} style={styles.assistantRow}>
                   <View style={styles.botBadge}>
-                    <Text style={styles.botBadgeText}>M</Text>
+                    <Image source={MODA_LOGO} style={styles.botBadgeImg} resizeMode="contain" />
                   </View>
                   <View style={styles.assistantBubble}>
                     <Text style={styles.assistantText}>{msg.content}</Text>
@@ -307,7 +310,7 @@ export function ChatScreen({ navigation }: Props) {
             {sending ? (
               <View style={styles.assistantRow}>
                 <View style={styles.botBadge}>
-                  <Text style={styles.botBadgeText}>M</Text>
+                  <Image source={MODA_LOGO} style={styles.botBadgeImg} resizeMode="contain" />
                 </View>
                 <View style={[styles.assistantBubble, styles.typingBubble]}>
                   <ActivityIndicator size="small" color={colors.primary} />
@@ -453,18 +456,20 @@ const styles = StyleSheet.create({
     maxWidth: '90%',
   },
   botBadge: {
-    width: 28,
-    height: 28,
+    width: 32,
+    height: 32,
     borderRadius: radius.full,
-    backgroundColor: colors.surfaceMuted,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 4,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 2,
   },
-  botBadgeText: {
-    color: colors.text,
-    fontSize: 12,
-    fontWeight: '700',
+  botBadgeImg: {
+    width: '100%',
+    height: '100%',
   },
   assistantBubble: {
     flexShrink: 1,
