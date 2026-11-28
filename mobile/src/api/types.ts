@@ -1,4 +1,4 @@
-// src/api/types.ts — docs/api-spec.md v1.2 기준
+// src/api/types.ts — docs/api-spec.md v1.3 기준
 
 export type FaceShapeKey = 'diamond' | 'heart' | 'oval' | 'rectangle' | 'round' | 'long';
 export type BodyTypeKey = 'standard' | 'small_inv_triangle' | 'large_rectangle' | 'rectangle';
@@ -326,6 +326,12 @@ export interface ChatSendData {
   remainingTurns: number;
   maxTurns: number;
   expiresAt: string;
+}
+
+// ③-L·④-L 실시간 분석 요청 (AI 측정 페이지 payload — 앱은 가공하지 않고 그대로 백엔드에 전달)
+export interface LiveMeasurement {
+  rounds: Array<Array<Record<string, number | null>>>;
+  quality?: Record<string, number>;
 }
 
 // Mock 모드 테스트 헤더 옵션 (moda.ai.mode=mock / moda.chat.mode=mock)

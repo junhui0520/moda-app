@@ -12,6 +12,7 @@ interface StyleImageCardProps {
   label: string;
   rank: number;
   total?: number;
+  width?: number;
   height?: number;
 }
 
@@ -20,7 +21,8 @@ export function StyleImageCard({
   label,
   rank,
   total,
-  height = 240,
+  width,
+  height = 320,
 }: StyleImageCardProps) {
   const { images: picked, baseUrl } = useStyleImages(imageKey);
   const images = picked[0];
@@ -28,43 +30,52 @@ export function StyleImageCard({
   const asset = images ? { uri: baseUrl + images.url } : getStyleImage(imageKey);
   const placeholder = getStylePlaceholder(imageKey);
   const rankStr = String(rank).padStart(2, '0');
+  const frameStyle = width ? { width, height } : { width: '100%' as const, height };
 
   return (
-    <View>
-    <View style={[styles.wrapper, { height }]}>
-      {asset ? (
-        <Image source={asset} style={styles.image} resizeMode="cover" />
-      ) : (
-        <View style={styles.editorialPlaceholder}>
-          <View style={styles.hairline} />
-          <Ionicons name={placeholder.icon} size={28} color="#8E8E93" />
-          <Text style={styles.placeholderEyebrow}>{placeholder.badge}</Text>
-          <Text style={styles.placeholderLabel} numberOfLines={1}>
-            {label}
-          </Text>
-          <Text style={styles.placeholderSub}>STYLE LOOKBOOK</Text>
-        </View>
-      )}
-
-      <View style={styles.rankBadge}>
-        <Text style={styles.rankText}>
-          {rankStr}
-          {total ? ` / 0${total}` : ''}
-        </Text>
-      </View>
-    </View>
-    {images && images.items.length > 0 ? (
-      <View style={styles.items}>
-        {images.items.map((item) => (
-          <View key={item.url} style={styles.item}>
-            <Image source={{ uri: baseUrl + item.url }} style={styles.itemImage} />
-            <Text style={styles.itemLabel} numberOfLines={1}>
-              {item.label}
+    <View style={width ? { width } : undefined}>
+      <View style={[styles.wrapper, frameStyle, asset ? styles.wrapperPhoto : null]}>
+        {asset ? (
+          <Image
+            source={asset}
+            style={{ width: width ?? '100%', height }}
+            resizeMode="contain"
+          />
+        ) : (
+          <View style={styles.editorialPlaceholder}>
+            <View style={styles.hairline} />
+            <Ionicons name={placeholder.icon} size={28} color="#8E8E93" />
+            <Text style={styles.placeholderEyebrow}>{placeholder.badge}</Text>
+            <Text style={styles.placeholderLabel} numberOfLines={1}>
+              {label}
             </Text>
+            <Text style={styles.placeholderSub}>STYLE LOOKBOOK</Text>
           </View>
-        ))}
+        )}
+
+        <View style={styles.rankBadge}>
+          <Text style={styles.rankText}>
+            {rankStr}
+            {total ? ` / 0${total}` : ''}
+          </Text>
+        </View>
       </View>
-    ) : null}
+      {images && images.items.length > 0 ? (
+        <View style={styles.items}>
+          {images.items.map((item) => (
+            <View key={item.url} style={styles.item}>
+              <Image
+                source={{ uri: baseUrl + item.url }}
+                style={styles.itemImage}
+                resizeMode="contain"
+              />
+              <Text style={styles.itemLabel} numberOfLines={1}>
+                {item.label}
+              </Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -77,7 +88,13 @@ export function StyleThumb({ imageKey, label }: { imageKey: string; label: strin
     <View>
       <View style={{ flexDirection: 'row', gap: 6 }}>
         {images.map((img) => (
-          <Image key={img.url} source={{ uri: baseUrl + img.url }} style={styles.thumb} accessibilityLabel={label} />
+          <Image
+            key={img.url}
+            source={{ uri: baseUrl + img.url }}
+            style={styles.thumb}
+            resizeMode="contain"
+            accessibilityLabel={label}
+          />
         ))}
       </View>
       <Text style={styles.itemLabel} numberOfLines={1}>
@@ -92,7 +109,7 @@ const styles = StyleSheet.create({
   item: { flex: 1, maxWidth: 76 },
   itemImage: { width: '100%', aspectRatio: 1, borderRadius: radius.xs, backgroundColor: '#E5E5EA' },
   itemLabel: { fontSize: 11, color: '#6E6E73', textAlign: 'center', marginTop: 4, fontWeight: '500' },
-  thumb: { width: 84, height: 112, borderRadius: radius.sm, backgroundColor: '#E5E5EA' },
+  thumb: { width: 92, height: 92, borderRadius: radius.sm, backgroundColor: '#F2F2F7' },
   wrapper: {
     width: '100%',
     backgroundColor: '#1C1C1E',
@@ -100,6 +117,9 @@ const styles = StyleSheet.create({
     position: 'relative',
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  wrapperPhoto: {
+    backgroundColor: '#F2F2F7',
   },
   image: {
     width: '100%',
