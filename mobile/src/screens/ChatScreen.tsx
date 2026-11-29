@@ -253,6 +253,7 @@ export function ChatScreen({ navigation }: Props) {
         >
           <ScrollView
             ref={scrollRef}
+            style={styles.chatScroll}
             contentContainerStyle={styles.chatList}
             keyboardShouldPersistTaps="handled"
           >
@@ -262,7 +263,13 @@ export function ChatScreen({ navigation }: Props) {
                   <Image source={MODA_LOGO} style={styles.botBadgeImg} resizeMode="contain" />
                 </View>
                 <View style={styles.assistantBubble}>
-                  <Text style={styles.assistantText}>{welcomeMessage}</Text>
+                  <Text
+                    style={styles.assistantText}
+                    lineBreakStrategyIOS="hangul-word"
+                    textBreakStrategy="balanced"
+                  >
+                    {welcomeMessage}
+                  </Text>
                 </View>
               </View>
             ) : null}
@@ -271,7 +278,13 @@ export function ChatScreen({ navigation }: Props) {
               msg.role === 'USER' ? (
                 <View key={msg.messageId} style={styles.userRow}>
                   <View style={[styles.userBubble, msg.failed && styles.userBubbleFailed]}>
-                    <Text style={styles.userText}>{msg.content}</Text>
+                    <Text
+                      style={styles.userText}
+                      lineBreakStrategyIOS="hangul-word"
+                      textBreakStrategy="balanced"
+                    >
+                      {msg.content}
+                    </Text>
                   </View>
                   {msg.failed ? (
                     <View style={styles.failedBar}>
@@ -294,9 +307,15 @@ export function ChatScreen({ navigation }: Props) {
                     <Image source={MODA_LOGO} style={styles.botBadgeImg} resizeMode="contain" />
                   </View>
                   <View style={styles.assistantBubble}>
-                    <Text style={styles.assistantText}>{msg.content}</Text>
+                    <Text
+                      style={styles.assistantText}
+                      lineBreakStrategyIOS="hangul-word"
+                      textBreakStrategy="balanced"
+                    >
+                      {msg.content}
+                    </Text>
                     {msg.images && msg.images.length > 0 ? (
-                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+                      <View style={styles.bubbleImagesWrap}>
                         {msg.images.map((img) => (
                           <StyleThumb key={img.imageKey} imageKey={img.imageKey} label={img.label} />
                         ))}
@@ -327,23 +346,25 @@ export function ChatScreen({ navigation }: Props) {
           ) : null}
 
           {suggestedPrompts.length > 0 && remainingTurns > 0 ? (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.promptsBar}
-              style={styles.promptsScroll}
-            >
-              {suggestedPrompts.map((prompt, idx) => (
-                <Pressable
-                  key={`${prompt}-${idx}`}
-                  style={[styles.promptChip, isDisabled && { opacity: 0.4 }]}
-                  onPress={() => sendMessage(prompt)}
-                  disabled={isDisabled}
-                >
-                  <Text style={styles.promptChipText}>{prompt}</Text>
-                </Pressable>
-              ))}
-            </ScrollView>
+            <View style={styles.promptsWrap}>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.promptsBar}
+                style={styles.promptsScroll}
+              >
+                {suggestedPrompts.map((prompt, idx) => (
+                  <Pressable
+                    key={`${prompt}-${idx}`}
+                    style={[styles.promptChip, isDisabled && { opacity: 0.4 }]}
+                    onPress={() => sendMessage(prompt)}
+                    disabled={isDisabled}
+                  >
+                    <Text style={styles.promptChipText}>{prompt}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            </View>
           ) : null}
 
           <View style={styles.inputBar}>
@@ -444,6 +465,9 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontWeight: '700',
   },
+  chatScroll: {
+    flex: 1,
+  },
   chatList: {
     padding: 16,
     paddingBottom: 20,
@@ -453,7 +477,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 8,
-    maxWidth: '90%',
+    maxWidth: '92%',
   },
   botBadge: {
     width: 32,
@@ -477,7 +501,12 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     borderBottomLeftRadius: 5,
     paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingVertical: 11,
+    overflow: 'hidden',
+  },
+  bubbleImagesWrap: {
+    gap: 10,
+    marginTop: 10,
   },
   assistantText: {
     fontSize: 15,
@@ -548,13 +577,18 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     textAlign: 'center',
   },
-  promptsScroll: {
-    maxHeight: 48,
+  promptsWrap: {
+    flexShrink: 0,
     backgroundColor: colors.surface,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+  },
+  promptsScroll: {
+    flexGrow: 0,
   },
   promptsBar: {
     paddingHorizontal: 14,
-    paddingVertical: 6,
+    paddingVertical: 10,
     gap: 8,
     alignItems: 'center',
   },
@@ -562,12 +596,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg,
     borderWidth: 1,
     borderColor: colors.border,
-    paddingHorizontal: 13,
-    paddingVertical: 7,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
     borderRadius: radius.full,
   },
   promptChipText: {
     fontSize: 13,
+    lineHeight: 18,
     fontWeight: '600',
     color: colors.text,
   },
