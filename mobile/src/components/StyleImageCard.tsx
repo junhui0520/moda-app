@@ -1,8 +1,9 @@
 // src/components/StyleImageCard.tsx — 에디토리얼 룩북 스타일 이미지 카드 (imageKey 매핑)
 
-import React from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { Image, Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import type { StyleImages } from '../api/types';
 import { getStyleImage, getStylePlaceholder } from '../constants/styleImages';
 import { useStyleImages } from '../hooks/useStyleImages';
 import { colors, radius } from '../theme/theme';
@@ -80,26 +81,87 @@ export function StyleImageCard({
   );
 }
 
-/** 챗봇 답변에 붙는 썸네일: 스타일당 서로 다른 코디(full_shot) 랜덤 3장 */
+/** 챗봇 답변에 붙는 썸네일: 스타일당 서로 다른 코디(full_shot) 랜덤 3장 — 탭하면 확대 보기 */
 export function StyleThumb({ imageKey, label }: { imageKey: string; label: string }) {
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const { images, baseUrl } = useStyleImages(imageKey, 3);
+  const [selected, setSelected] = useState<StyleImages | null>(null);
   if (images.length === 0) return null;
+
+  // 말풍선 내부 폭(화면 90% - 바깥 패딩/프로필/내부 여백) 안에 3장이 여유 있게 들어가도록 계산
+  const thumbSize = Math.max(60, Math.min(76, Math.floor((screenWidth - 156) / 3)));
+  const previewSize = Math.min(screenWidth - 32, screenHeight * 0.58, 420);
+
   return (
-    <View>
-      <View style={{ flexDirection: 'row', gap: 6 }}>
+    <View style={styles.thumbGroup}>
+      <View style={styles.thumbRow}>
         {images.map((img) => (
-          <Image
+          <Pressable
             key={img.url}
-            source={{ uri: baseUrl + img.url }}
-            style={styles.thumb}
-            resizeMode="contain"
-            accessibilityLabel={label}
-          />
+            onPress={() => setSelected(img)}
+            accessibilityRole="button"
+            accessibilityLabel={`${label} 이미지 확대 보기`}
+          >
+            <Image
+              source={{ uri: baseUrl + img.url }}
+              style={[styles.thumb, { width: thumbSize, height: thumbSize }]}
+              resizeMode="contain"
+              accessibilityLabel={label}
+            />
+          </Pressable>
         ))}
       </View>
-      <Text style={styles.itemLabel} numberOfLines={1}>
+      <Text style={styles.thumbLabel} numberOfLines={1}>
         {label}
       </Text>
+
+      <Modal
+        visible={selected !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setSelected(null)}
+      >
+        <Pressable style={styles.lightboxBackdrop} onPress={() => setSelected(null)}>
+          <Pressable style={styles.lightboxCard} onPress={() => {}}>
+            <View style={styles.lightboxHeader}>
+              <Text style={styles.lightboxTitle}>{label}</Text>
+              <Pressable
+                style={styles.lightboxCloseBtn}
+                onPress={() => setSelected(null)}
+                hitSlop={10}
+                accessibilityLabel="확대 이미지 닫기"
+              >
+                <Ionicons name="close" size={22} color="#FFFFFF" />
+              </Pressable>
+            </View>
+
+            {selected ? (
+              <Image
+                source={{ uri: baseUrl + selected.url }}
+                style={[styles.lightboxImage, { width: previewSize, height: previewSize }]}
+                resizeMode="contain"
+              />
+            ) : null}
+
+            {selected && selected.items.length > 0 ? (
+              <View style={[styles.lightboxItems, { width: previewSize }]}>
+                {selected.items.map((item) => (
+                  <View key={item.url} style={styles.lightboxItem}>
+                    <Image
+                      source={{ uri: baseUrl + item.url }}
+                      style={styles.lightboxItemImg}
+                      resizeMode="contain"
+                    />
+                    <Text style={styles.lightboxItemLabel} numberOfLines={1}>
+                      {item.label}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+          </Pressable>
+        </Pressable>
+      </Modal>
     </View>
   );
 }
@@ -109,7 +171,69 @@ const styles = StyleSheet.create({
   item: { flex: 1, maxWidth: 76 },
   itemImage: { width: '100%', aspectRatio: 1, borderRadius: radius.xs, backgroundColor: '#E5E5EA' },
   itemLabel: { fontSize: 11, color: '#6E6E73', textAlign: 'center', marginTop: 4, fontWeight: '500' },
-  thumb: { width: 92, height: 92, borderRadius: radius.sm, backgroundColor: '#F2F2F7' },
+  thumbGroup: { alignSelf: 'flex-start', maxWidth: '100%' },
+  thumbRow: { flexDirection: 'row', gap: 6, flexWrap: 'nowrap' },
+  thumb: { borderRadius: radius.sm, backgroundColor: '#E5E7EB' },
+  thumbLabel: { fontSize: 11, color: '#6E6E73', textAlign: 'center', marginTop: 4, fontWeight: '500' },
+  lightboxBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.86)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 16,
+  },
+  lightboxCard: {
+    alignItems: 'center',
+  },
+  lightboxHeader: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  lightboxTitle: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  lightboxCloseBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  lightboxImage: {
+    borderRadius: radius.md,
+    backgroundColor: '#1C1C1E',
+  },
+  lightboxItems: {
+    marginTop: 12,
+    flexDirection: 'row',
+    gap: 8,
+    padding: 10,
+    borderRadius: radius.sm,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  lightboxItem: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  lightboxItemImg: {
+    width: '100%',
+    aspectRatio: 1,
+    borderRadius: radius.xs,
+    backgroundColor: '#FFFFFF',
+  },
+  lightboxItemLabel: {
+    marginTop: 4,
+    fontSize: 10.5,
+    fontWeight: '600',
+    color: '#E5E7EB',
+    textAlign: 'center',
+  },
   wrapper: {
     width: '100%',
     backgroundColor: '#1C1C1E',

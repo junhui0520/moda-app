@@ -73,7 +73,7 @@ export function ProfileInputScreen({ navigation }: Props) {
     const parsedAge = Number(age.trim());
     const parsedHeight = Number(heightCm.trim());
     const trimmedWeight = weightKg.trim();
-    const parsedWeight = trimmedWeight === '' ? null : Number(trimmedWeight);
+    const parsedWeight = Number(trimmedWeight);
 
     if (!age.trim() || !Number.isInteger(parsedAge) || parsedAge < 14 || parsedAge > 80) {
       errors.age = '14~80 사이 정수';
@@ -87,10 +87,12 @@ export function ProfileInputScreen({ navigation }: Props) {
       errors.heightCm = '140~210 사이 정수';
     }
     if (
-      parsedWeight !== null &&
-      (!Number.isInteger(parsedWeight) || parsedWeight < 30 || parsedWeight > 200)
+      !trimmedWeight ||
+      !Number.isInteger(parsedWeight) ||
+      parsedWeight < 30 ||
+      parsedWeight > 200
     ) {
-      errors.weightKg = '30~200 사이 정수 또는 비워두기';
+      errors.weightKg = '30~200 사이 정수';
     }
 
     if (Object.keys(errors).length > 0) {
@@ -223,15 +225,13 @@ export function ProfileInputScreen({ navigation }: Props) {
           </View>
 
           <View style={styles.fieldGroup}>
-            <Text style={styles.label}>
-              몸무게 <Text style={styles.optional}>(선택 · 화면 미표시)</Text>
-            </Text>
+            <Text style={styles.label}>몸무게 *</Text>
             <View style={[styles.inputBox, fieldErrors.weightKg ? styles.inputError : null]}>
               <TextInput
                 value={weightKg}
                 onChangeText={setWeightKg}
                 keyboardType="number-pad"
-                placeholder="비워두셔도 됩니다"
+                placeholder="70"
                 placeholderTextColor={colors.textMuted}
                 style={styles.input}
                 maxLength={3}
@@ -245,7 +245,7 @@ export function ProfileInputScreen({ navigation }: Props) {
 
           <View style={styles.divider} />
 
-          <Text style={styles.sectionEyebrow}>HAIR PROFILE</Text>
+          <Text style={styles.sectionEyebrow}>모발 정보</Text>
 
           <View style={styles.fieldGroup}>
             <Text style={styles.label}>모발 굵기</Text>

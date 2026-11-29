@@ -250,7 +250,7 @@ export function AnalysisDetailModal({
                 {/* 0-1. 로컬 촬영 사진 썸네일 (R-01: 서버 미저장, 기기 로컬 URI만 표시) */}
                 {localFaceUri || localBodyUri ? (
                   <View style={styles.card}>
-                    <Text style={styles.cardEyebrow}>CAPTURED PHOTOS</Text>
+                    <Text style={styles.cardEyebrow}>촬영 사진</Text>
                     <View style={styles.photoRow}>
                       {localFaceUri ? (
                         <View style={styles.photoSlot}>
@@ -282,7 +282,7 @@ export function AnalysisDetailModal({
                 {/* 0-2. 입력 기본정보 · 모질 요약 (R-11: 몸무게·BMI는 절대 비노출) */}
                 {analysisDetail.profileInput ? (
                   <View style={styles.card}>
-                    <Text style={styles.cardEyebrow}>MY PROFILE</Text>
+                    <Text style={styles.cardEyebrow}>내 기본 정보</Text>
                     <View style={styles.profileGrid}>
                       <View style={styles.profileStat}>
                         <Text style={styles.profileStatLabel}>나이</Text>
@@ -323,7 +323,7 @@ export function AnalysisDetailModal({
                 {/* 1. 얼굴형 */}
                 <View style={styles.card}>
                   <View style={styles.cardHeaderRow}>
-                    <Text style={styles.cardEyebrow}>FACE SHAPE</Text>
+                    <Text style={styles.cardEyebrow}>얼굴형</Text>
                     {analysisDetail.face.source === 'MANUAL' ? (
                       <Text style={styles.sourceTag}>직접 선택</Text>
                     ) : null}
@@ -342,14 +342,26 @@ export function AnalysisDetailModal({
                   ) : null}
 
                   {analysisDetail.face.description ? (
-                    <Text style={styles.descText}>{analysisDetail.face.description}</Text>
+                    <Text
+                      style={styles.descText}
+                      lineBreakStrategyIOS="hangul-word"
+                      textBreakStrategy="balanced"
+                    >
+                      {analysisDetail.face.description}
+                    </Text>
                   ) : null}
 
                   {/* v1.2 규칙: aiReason은 aiResult 기준 문장이므로 status=ANALYZED일 때만 표시 */}
                   {analysisDetail.face.status === 'ANALYZED' && analysisDetail.face.aiReason ? (
                     <View style={styles.aiReasonBox}>
                       <Text style={styles.aiReasonTitle}>AI 특징 요약</Text>
-                      <Text style={styles.aiReasonText}>{analysisDetail.face.aiReason}</Text>
+                      <Text
+                        style={styles.aiReasonText}
+                        lineBreakStrategyIOS="hangul-word"
+                        textBreakStrategy="balanced"
+                      >
+                        {analysisDetail.face.aiReason}
+                      </Text>
                     </View>
                   ) : null}
 
@@ -433,7 +445,7 @@ export function AnalysisDetailModal({
                 {/* 2. 체형 (Optional 필드는 null/[]일 때 자연스럽게 숨김) */}
                 <View style={styles.card}>
                   <View style={styles.cardHeaderRow}>
-                    <Text style={styles.cardEyebrow}>BODY TYPE</Text>
+                    <Text style={styles.cardEyebrow}>체형</Text>
                     {analysisDetail.body.source === 'MANUAL' ? (
                       <Text style={styles.sourceTag}>직접 선택</Text>
                     ) : null}
@@ -452,7 +464,13 @@ export function AnalysisDetailModal({
                   ) : null}
 
                   {analysisDetail.body.description ? (
-                    <Text style={styles.descText}>{analysisDetail.body.description}</Text>
+                    <Text
+                      style={styles.descText}
+                      lineBreakStrategyIOS="hangul-word"
+                      textBreakStrategy="balanced"
+                    >
+                      {analysisDetail.body.description}
+                    </Text>
                   ) : null}
 
                   {analysisDetail.body.confidence !== null ? (

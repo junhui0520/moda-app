@@ -252,7 +252,13 @@ export function ResultScreen({ navigation }: Props) {
                         color={colors.text}
                       />
                     </View>
-                    <Text style={styles.pointText}>{pt}</Text>
+                    <Text
+                      style={styles.pointText}
+                      lineBreakStrategyIOS="hangul-word"
+                      textBreakStrategy="balanced"
+                    >
+                      {pt}
+                    </Text>
                   </View>
                 ))}
               </View>
@@ -274,7 +280,13 @@ export function ResultScreen({ navigation }: Props) {
             </Pressable>
 
             {descExpanded ? (
-              <Text style={styles.typeDesc}>{result.type.description}</Text>
+              <Text
+                style={styles.typeDesc}
+                lineBreakStrategyIOS="hangul-word"
+                textBreakStrategy="balanced"
+              >
+                {result.type.description}
+              </Text>
             ) : null}
 
             <Pressable style={styles.detailLinkRow} onPress={() => setDetailVisible(true)}>
@@ -287,7 +299,7 @@ export function ResultScreen({ navigation }: Props) {
         {/* 2. 추천 헤어스타일 — 실시간 동기화 가로 스와이프 카드 */}
         <View style={[styles.sectionPad, styles.sectionHeader]}>
           <View>
-            <Text style={styles.sectionEyebrow}>HAIR LOOKBOOK</Text>
+            <Text style={styles.sectionEyebrow}>헤어 룩북</Text>
             <Text style={styles.sectionTitle}>추천 헤어스타일</Text>
           </View>
           <Text style={styles.counterText}>
@@ -325,14 +337,27 @@ export function ResultScreen({ navigation }: Props) {
               />
               <View style={styles.lookCardBody}>
                 <Text style={styles.lookName}>{hair.name}</Text>
-                <Text style={styles.lookDesc}>{hair.description}</Text>
+                <Text
+                  style={styles.lookDesc}
+                  lineBreakStrategyIOS="hangul-word"
+                  textBreakStrategy="balanced"
+                >
+                  {hair.description}
+                </Text>
 
                 <View style={styles.reasonsDivider} />
                 <View style={styles.reasonsList}>
                   {hair.reasons.map((reason, i) => (
-                    <Text key={i} style={styles.reasonText}>
-                      · {reason}
-                    </Text>
+                    <View key={i} style={styles.reasonRow}>
+                      <Text style={styles.reasonBullet}>·</Text>
+                      <Text
+                        style={styles.reasonText}
+                        lineBreakStrategyIOS="hangul-word"
+                        textBreakStrategy="balanced"
+                      >
+                        {reason}
+                      </Text>
+                    </View>
                   ))}
                 </View>
               </View>
@@ -370,7 +395,7 @@ export function ResultScreen({ navigation }: Props) {
         {/* 3. 추천 패션스타일 — 실시간 동기화 가로 스와이프 카드 */}
         <View style={[styles.sectionPad, styles.sectionHeader, { marginTop: 28 }]}>
           <View>
-            <Text style={styles.sectionEyebrow}>FASHION LOOKBOOK</Text>
+            <Text style={styles.sectionEyebrow}>패션 룩북</Text>
             <Text style={styles.sectionTitle}>추천 패션스타일</Text>
           </View>
           <Text style={styles.counterText}>
@@ -408,7 +433,13 @@ export function ResultScreen({ navigation }: Props) {
               />
               <View style={styles.lookCardBody}>
                 <Text style={styles.lookName}>{fashion.name}</Text>
-                <Text style={styles.lookDesc}>{fashion.description}</Text>
+                <Text
+                  style={styles.lookDesc}
+                  lineBreakStrategyIOS="hangul-word"
+                  textBreakStrategy="balanced"
+                >
+                  {fashion.description}
+                </Text>
 
                 {fashion.itemKeywords.length > 0 ? (
                   <View style={styles.keywordsWrap}>
@@ -423,9 +454,16 @@ export function ResultScreen({ navigation }: Props) {
                 <View style={styles.reasonsDivider} />
                 <View style={styles.reasonsList}>
                   {fashion.reasons.map((reason, i) => (
-                    <Text key={i} style={styles.reasonText}>
-                      · {reason}
-                    </Text>
+                    <View key={i} style={styles.reasonRow}>
+                      <Text style={styles.reasonBullet}>·</Text>
+                      <Text
+                        style={styles.reasonText}
+                        lineBreakStrategyIOS="hangul-word"
+                        textBreakStrategy="balanced"
+                      >
+                        {reason}
+                      </Text>
+                    </View>
                   ))}
                 </View>
               </View>
@@ -477,7 +515,13 @@ export function ResultScreen({ navigation }: Props) {
           </Pressable>
         </View>
 
-        <Text style={styles.disclaimer}>{result.disclaimer}</Text>
+        <Text
+          style={styles.disclaimer}
+          lineBreakStrategyIOS="hangul-word"
+          textBreakStrategy="balanced"
+        >
+          {result.disclaimer}
+        </Text>
       </ScrollView>
 
       <AnalysisDetailModal
@@ -613,7 +657,7 @@ const styles = StyleSheet.create({
   },
   pointRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     gap: 10,
     backgroundColor: colors.bg,
     borderRadius: radius.sm,
@@ -629,7 +673,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 1,
   },
   pointText: {
     flex: 1,
@@ -748,7 +791,19 @@ const styles = StyleSheet.create({
   reasonsList: {
     gap: 6,
   },
+  reasonRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 6,
+  },
+  reasonBullet: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.textSecondary,
+    lineHeight: 19,
+  },
   reasonText: {
+    flex: 1,
     fontSize: 13,
     color: colors.textSecondary,
     lineHeight: 19,
