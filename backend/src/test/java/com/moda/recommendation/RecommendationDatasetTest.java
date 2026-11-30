@@ -111,9 +111,9 @@ class RecommendationDatasetTest {
                 21, 174, 63, HairThickness.THIN, HairCurl.SEMI_CURLY, HairDensity.MEDIUM));
 
         assertThat(rec.type().typeCode()).isEqualTo("TYPE-08");
-        assertThat(rec.type().typeName()).isEqualTo("산뜻한 청량 스포티");
+        assertThat(rec.type().typeName()).isEqualTo("산뜻한 스포티");
         assertThat(rec.type().nameConfirmed()).isTrue();
-        assertThat(rec.type().headline()).isEqualTo("당신은 산뜻한 청량 스포티 유형입니다");
+        assertThat(rec.type().headline()).isEqualTo("당신은 산뜻한 스포티 유형입니다");
 
         HairRecommendation parted = rec.hairStyles().get(0);
         assertThat(parted.name()).isEqualTo("가르마 스타일");
@@ -147,7 +147,7 @@ class RecommendationDatasetTest {
         StyleRecommendation rec = service.recommend(new RecommendationInput(FaceShape.DIAMOND, BodyType.SMALL_INV_TRIANGLE,
                 21, 174, 63, HairThickness.THIN, HairCurl.SEMI_CURLY, HairDensity.MEDIUM));
         assertThat(rec.type().typeCode()).isEqualTo("TYPE-07");
-        assertThat(rec.type().typeName()).isEqualTo("날렵한 셔츠핏 댄디남");
+        assertThat(rec.type().typeName()).isEqualTo("정돈된 댄디남");
         assertThat(rec.hairStyles()).extracting(h -> h.reasonCodes().get(0))
                 .containsExactly("FACE_DIAMOND_PARTED_STYLE", "FACE_DIAMOND_SHADOW_STYLE");
     }
