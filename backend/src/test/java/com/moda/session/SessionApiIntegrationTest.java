@@ -104,9 +104,9 @@ class SessionApiIntegrationTest {
         assertThat(d5.get("ruleVersion").asText()).isEqualTo("v1.1-draft");
         JsonNode type = d5.get("type");
         assertThat(type.get("typeCode").asText()).isEqualTo("TYPE-08");
-        assertThat(type.get("typeName").asText()).isEqualTo("V라인 프레시");
-        assertThat(type.get("nameConfirmed").asBoolean()).isFalse();
-        assertThat(type.get("headline").asText()).isEqualTo("당신은 V라인 프레시 유형입니다");
+        assertThat(type.get("typeName").asText()).isEqualTo("산뜻한 청량 스포티");
+        assertThat(type.get("nameConfirmed").asBoolean()).isTrue();
+        assertThat(type.get("headline").asText()).isEqualTo("당신은 산뜻한 청량 스포티 유형입니다");
         assertThat(type.get("stylePoints")).hasSize(2);
         assertThat(d5.get("basis").get("faceSource").asText()).isEqualTo("AI");
         assertThat(d5.get("basis").get("bodyType").get("key").asText()).isEqualTo("small_inv_triangle");

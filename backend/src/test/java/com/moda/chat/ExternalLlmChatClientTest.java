@@ -132,7 +132,7 @@ class ExternalLlmChatClientTest extends ChatTestSupport {
         assertThat(messages).hasSize(2);
         assertThat(messages.get(0).get("role").asText()).isEqualTo("system");
         String system = messages.get(0).get("content").asText();
-        assertThat(system).contains("V라인 프레시 (TYPE-08)").contains("3~5문장 이내").contains("체중 관련 수치는 절대 언급");
+        assertThat(system).contains("산뜻한 청량 스포티 (TYPE-08)").contains("3~5문장 이내").contains("체중 관련 수치는 절대 언급");
         ChatApiIntegrationTest.assertNoBodyMetricValues(system);
         assertThat(LAST_REQUEST.get()).doesNotContain("weightKg").doesNotContain("\"63\"").doesNotContain("20.8");
         assertThat(messages.get(1).get("role").asText()).isEqualTo("user");

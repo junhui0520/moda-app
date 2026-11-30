@@ -71,26 +71,66 @@ class SeedLoaderIntegrationTest {
     }
 
     @Test
-    @DisplayName("유형 24종: 모든 (체형, 얼굴형) 조합이 공식 typeCode로 1개씩 존재하고 가칭(nameConfirmed=false)")
+    @DisplayName("유형 24종: 모든 (체형, 얼굴형) 조합이 공식 typeCode로 1개씩 존재하고 팀 확정 이름(nameConfirmed=true)")
     void everyCombinationMapsToFormulaTypeCode() {
         for (BodyType body : BodyType.values()) {
             for (FaceShape face : FaceShape.values()) {
                 TypeDefinition t = typeDefinitionRepository.findByBodyTypeAndFaceShape(body, face).orElseThrow();
                 assertThat(t.getTypeCode()).isEqualTo(TypeCodes.of(body, face));
                 assertThat(t.getSortOrder()).isEqualTo(TypeCodes.indexOf(body, face));
-                assertThat(t.isNameConfirmed()).isFalse();
+                assertThat(t.isNameConfirmed()).isTrue();
                 assertThat(t.getStylePoints()).hasSizeGreaterThanOrEqualTo(2);
             }
         }
     }
 
+    /** 팀 확정 맞춤 유형명 24종 (2026-11-30). typeCode → (bodyType, faceShape, typeName). */
+    static final java.util.Map<String, String[]> CONFIRMED_TYPE_NAMES = java.util.Map.ofEntries(
+            java.util.Map.entry("TYPE-01", new String[]{"standard", "diamond", "깔끔한 무채색 시크핏"}),
+            java.util.Map.entry("TYPE-02", new String[]{"standard", "heart", "호감형 꾸안꾸 남친룩"}),
+            java.util.Map.entry("TYPE-03", new String[]{"standard", "oval", "뭘 입어도 평균 이상 만능핏"}),
+            java.util.Map.entry("TYPE-04", new String[]{"standard", "rectangle", "각 잡힌 도시형 미니멀"}),
+            java.util.Map.entry("TYPE-05", new String[]{"standard", "round", "부드러운 훈남 캐주얼"}),
+            java.util.Map.entry("TYPE-06", new String[]{"standard", "long", "분위기 있는 모던 캐주얼"}),
+            java.util.Map.entry("TYPE-07", new String[]{"small_inv_triangle", "diamond", "날렵한 셔츠핏 댄디남"}),
+            java.util.Map.entry("TYPE-08", new String[]{"small_inv_triangle", "heart", "산뜻한 청량 스포티"}),
+            java.util.Map.entry("TYPE-09", new String[]{"small_inv_triangle", "oval", "어깨라인 살아나는 옷걸이핏"}),
+            java.util.Map.entry("TYPE-10", new String[]{"small_inv_triangle", "rectangle", "수트핏 찰떡 젠틀맨"}),
+            java.util.Map.entry("TYPE-11", new String[]{"small_inv_triangle", "round", "활력 넘치는 스포티 훈남"}),
+            java.util.Map.entry("TYPE-12", new String[]{"small_inv_triangle", "long", "차분하고 성숙한 댄디핏"}),
+            java.util.Map.entry("TYPE-13", new String[]{"large_rectangle", "diamond", "존재감 확실한 스트릿 힙남"}),
+            java.util.Map.entry("TYPE-14", new String[]{"large_rectangle", "heart", "트렌디한 아메카지 피지컬"}),
+            java.util.Map.entry("TYPE-15", new String[]{"large_rectangle", "oval", "탄탄한 피지컬 스트릿 정석"}),
+            java.util.Map.entry("TYPE-16", new String[]{"large_rectangle", "rectangle", "묵직한 아메카지 상남자"}),
+            java.util.Map.entry("TYPE-17", new String[]{"large_rectangle", "round", "듬직한 아웃도어 고프코어"}),
+            java.util.Map.entry("TYPE-18", new String[]{"large_rectangle", "long", "와일드한 어반 고프코어"}),
+            java.util.Map.entry("TYPE-19", new String[]{"rectangle", "diamond", "감각적인 빈티지 레이어드"}),
+            java.util.Map.entry("TYPE-20", new String[]{"rectangle", "heart", "여유로운 시티보이 꾸안꾸"}),
+            java.util.Map.entry("TYPE-21", new String[]{"rectangle", "oval", "오버핏 찰떡 시티보이"}),
+            java.util.Map.entry("TYPE-22", new String[]{"rectangle", "rectangle", "무심한 듯 멋있는 빈티지핏"}),
+            java.util.Map.entry("TYPE-23", new String[]{"rectangle", "round", "편안하고 포근한 오버핏"}),
+            java.util.Map.entry("TYPE-24", new String[]{"rectangle", "long", "분위기 있는 클래식 빈티지"}));
+
     @Test
-    @DisplayName("TYPE-08 (작은 역삼각형 × 하트형) = V라인 프레시, stylePoints 순서 보존 (JSON 리스트 매핑)")
+    @DisplayName("확정 유형명 24종: typeCode·체형·얼굴형·이름이 팀 확정 목록과 정확히 일치")
+    void confirmedTypeNames() {
+        assertThat(typeDefinitionRepository.count()).isEqualTo(CONFIRMED_TYPE_NAMES.size());
+        CONFIRMED_TYPE_NAMES.forEach((code, v) -> {
+            TypeDefinition t = typeDefinitionRepository.findById(code).orElseThrow();
+            assertThat(t.getBodyType().key()).as(code + " bodyType").isEqualTo(v[0]);
+            assertThat(t.getFaceShape().key()).as(code + " faceShape").isEqualTo(v[1]);
+            assertThat(t.getTypeName()).as(code + " typeName").isEqualTo(v[2]);
+            assertThat(t.isNameConfirmed()).as(code + " nameConfirmed").isTrue();
+        });
+    }
+
+    @Test
+    @DisplayName("TYPE-08 (작은 역삼각형 × 하트형) = 산뜻한 청량 스포티, stylePoints 순서 보존 (JSON 리스트 매핑)")
     void type08MatchesSpecExample() {
         TypeDefinition t = typeDefinitionRepository.findById("TYPE-08").orElseThrow();
         assertThat(t.getBodyType()).isEqualTo(BodyType.SMALL_INV_TRIANGLE);
         assertThat(t.getFaceShape()).isEqualTo(FaceShape.HEART);
-        assertThat(t.getTypeName()).isEqualTo("V라인 프레시");
+        assertThat(t.getTypeName()).isEqualTo("산뜻한 청량 스포티");
         assertThat(t.getDescription()).startsWith("또렷한 어깨선의 슬림한 체형과 시원한 이마에서 갸름하게 모이는 턱선이");
         assertThat(t.getStylePoints()).containsExactly(
                 "테일러드 재킷·트랙 재킷처럼 어깨선이 드러나는 아이템으로 V라인 강조",
