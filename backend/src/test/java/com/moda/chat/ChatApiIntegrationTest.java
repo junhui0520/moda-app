@@ -47,7 +47,7 @@ import org.springframework.test.web.servlet.MvcResult;
 @ActiveProfiles("test")
 class ChatApiIntegrationTest extends ChatTestSupport {
 
-    static final String WELCOME_TYPE_08 = "안녕하세요! Moda 스타일 챗봇이에요. 분석 결과 '산뜻한 청량 스포티' 유형(하트형 · 작은 역삼각형)으로 나왔어요. "
+    static final String WELCOME_TYPE_08 = "안녕하세요! Moda 스타일 챗봇이에요. 분석 결과 '산뜻한 스포티' 유형(하트형 · 작은 역삼각형)으로 나왔어요. "
             + "추천받은 가르마 스타일이나 댄디 룩 연출법, 상황별 코디가 궁금하면 편하게 물어보세요.";
     static final List<String> PROMPTS_TYPE_08 = List.of(
             "가르마 스타일은 어떻게 연출하면 좋을까요?", "댄디 룩 기본 아이템 조합을 알려 줘", "하트형 얼굴에 어울리는 안경테는?", "소개팅 코디를 추천해 줘");
@@ -137,7 +137,7 @@ class ChatApiIntegrationTest extends ChatTestSupport {
         String sid = readySession();
 
         String hi = reply(sid, "안녕");
-        assertThat(hi).contains("Moda 스타일 챗봇").doesNotContain("산뜻한 청량 스포티").doesNotContain("분석 결과로");
+        assertThat(hi).contains("Moda 스타일 챗봇").doesNotContain("산뜻한 스포티").doesNotContain("분석 결과로");
         assertThat(reply(sid, "고마워!")).contains("기뻐요");
 
         for (String q : List.of("면도 후 피부 관리 팁은?", "오늘 날씨 어때?", "헤어 질문 A", "주식 종목 알려줘")) {
@@ -207,7 +207,7 @@ class ChatApiIntegrationTest extends ChatTestSupport {
 
         String prompt = first.systemPrompt();
         assertThat(prompt)
-                .contains("산뜻한 청량 스포티 (TYPE-08)")
+                .contains("산뜻한 스포티 (TYPE-08)")
                 .contains("얼굴형: 하트형 (AI 분석)")
                 .contains("AI 분석 특징 요약: 평균 대비 이마 너비 비율이 높고")         // faceDetail.aiReason
                 .contains("체형: 작은 역삼각형 (AI 분석)")
@@ -228,7 +228,7 @@ class ChatApiIntegrationTest extends ChatTestSupport {
         call(chatPost(sid, "그럼 지금 어울리는 헤어는?"), 200);
         ChatCompletionCommand second = lastCommand();
         assertThat(second.systemPrompt())
-                .contains("날렵한 셔츠핏 댄디남 (TYPE-07)")
+                .contains("정돈된 댄디남 (TYPE-07)")
                 .contains("얼굴형: 다이아몬드형 (사용자가 AI 결과를 직접 수정)")
                 .contains("곱슬 정도 곱슬")
                 .doesNotContain("하트형 (AI 분석)")
@@ -239,7 +239,7 @@ class ChatApiIntegrationTest extends ChatTestSupport {
         assertThat(second.userMessage()).isEqualTo("그럼 지금 어울리는 헤어는?");
 
         JsonNode h = data(call(chatGet(sid), 200));
-        assertThat(h.get("welcomeMessage").asText()).contains("'날렵한 셔츠핏 댄디남' 유형(다이아몬드형 · 작은 역삼각형)");
+        assertThat(h.get("welcomeMessage").asText()).contains("'정돈된 댄디남' 유형(다이아몬드형 · 작은 역삼각형)");
     }
 
     @Test
