@@ -298,10 +298,7 @@ export function ResultScreen({ navigation }: Props) {
 
         {/* 2. 추천 헤어스타일 — 실시간 동기화 가로 스와이프 카드 */}
         <View style={[styles.sectionPad, styles.sectionHeader]}>
-          <View>
-            <Text style={styles.sectionEyebrow}>헤어 룩북</Text>
-            <Text style={styles.sectionTitle}>추천 헤어스타일</Text>
-          </View>
+          <Text style={styles.sectionTitle}>추천 헤어스타일</Text>
           <Text style={styles.counterText}>
             0{hairIndex + 1} / 0{result.hairStyles.length}
           </Text>
@@ -394,10 +391,7 @@ export function ResultScreen({ navigation }: Props) {
 
         {/* 3. 추천 패션스타일 — 실시간 동기화 가로 스와이프 카드 */}
         <View style={[styles.sectionPad, styles.sectionHeader, { marginTop: 28 }]}>
-          <View>
-            <Text style={styles.sectionEyebrow}>패션 룩북</Text>
-            <Text style={styles.sectionTitle}>추천 패션스타일</Text>
-          </View>
+          <Text style={styles.sectionTitle}>추천 패션스타일</Text>
           <Text style={styles.counterText}>
             0{fashionIndex + 1} / 0{result.fashionStyles.length}
           </Text>
