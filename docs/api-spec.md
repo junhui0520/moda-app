@@ -18,6 +18,7 @@
 | v1.1 | 2026-11-20 | 맞춤 유형 24종(`TYPE-01`~`TYPE-24`) 반영 및 얼굴형 그룹 필드 삭제(`basis`, TS 타입), 유형명 확정 여부 필드명을 `nameConfirmed`로 통일, 분석 불가 사진은 재촬영만 허용(“직접 선택하기”는 AI 장애 503/504 시에만), 체형 AI 응답의 부가 필드 선택화(`null`/`[]` 허용), `X-Mock-Body-Minimal` 헤더 추가, 사진 메모리 처리 원칙 명시 |
 | v1.2 | 2026-11-25 | 결과 화면 이후 **[챗봇 이용하기]** 기능 반영: 챗봇 API 2종(⑨ 대화 진입 조회, ⑩ 메시지 전송) 추가, 에러 코드 3종(`CHAT_TURN_LIMIT_EXCEEDED`, `CHAT_SERVER_UNAVAILABLE`, `CHAT_TIMEOUT`) 추가, 세션 삭제·만료 시 챗봇 대화 내역(`chat_message`) 즉시 삭제, `moda.chat.mode` Mock 설정 추가, 화면↔API 매핑 갱신. AI `v8` 대응: 얼굴 분석 응답 `reason`(선택) 필드 및 `FaceDetail.aiReason` 추가. 기존 API ①~⑧의 요청·응답 구조는 변경 없음(`FaceDetail`에 `aiReason` 필드 추가만 해당) |
 | v1.3 | 2026-11-28 | 실시간 분석(`ai/LIVE_INTEGRATION.md`) 반영: ③-L `POST .../analyze/face/live`, ④-L `POST .../analyze/body/live` 추가(요청 = 측정 페이지 JSON, 응답 = ③·④와 동일), 부록 A.7 AI `/v1/live/face`·`/v1/live/body` 추가, 경고 코드 2종(`LIVE_NOT_ENOUGH_FRAMES`, `BODY_LEGS_CLOSED`) 추가. 부가 API `GET /api/v1/style-images`·`GET /api/v1/health` 요약 추가. 기존 API ①~⑩의 요청·응답 구조는 변경 없음 |
+| v1.3 (유형명 확정) | 2026-11-30 | 맞춤 유형명 24종 팀 확정 반영: ⑤·⑦·⑨ 예시의 `typeName`·`headline`·`welcomeMessage`를 확정 이름으로 갱신(`TYPE-08` 산뜻한 청량 스포티, `TYPE-07` 날렵한 셔츠핏 댄디남), `nameConfirmed: true`. API 구조 변경 없음 |
 
 ---
 
@@ -276,7 +277,7 @@
 | 필드 | 타입 | null | 설명 |
 |---|---|---|---|
 | `typeCode` | string | 불가 | `TYPE-01` ~ `TYPE-24` (`bodyIndex × 6 + faceIndex + 1`, `style-rules.md` 5.1) |
-| `typeName` | string | 불가 | 유형명 (현재 가칭) |
+| `typeName` | string | 불가 | 유형명 (24종 팀 확정, `style-rules.md` 5.2) |
 | `nameConfirmed` | boolean | 불가 | 팀 확정 유형명이면 `true` (시드 파일 필드명과 동일) |
 | `headline` | string | 불가 | `당신은 {typeName} 유형입니다` 완성 문자열 |
 | `description` | string | 불가 | 유형 설명 1~2문장 |
@@ -730,9 +731,9 @@
     "generatedAt": "2026-11-19T21:33:45+09:00",
     "type": {
       "typeCode": "TYPE-08",
-      "typeName": "V라인 프레시",
-      "nameConfirmed": false,
-      "headline": "당신은 V라인 프레시 유형입니다",
+      "typeName": "산뜻한 청량 스포티",
+      "nameConfirmed": true,
+      "headline": "당신은 산뜻한 청량 스포티 유형입니다",
       "description": "또렷한 어깨선의 슬림한 체형과 시원한 이마에서 갸름하게 모이는 턱선이 어우러져, 댄디·스포티처럼 핏이 살아나는 스타일이 잘 어울리는 유형입니다.",
       "stylePoints": [
         "테일러드 재킷·트랙 재킷처럼 어깨선이 드러나는 아이템으로 V라인 강조",
@@ -1109,9 +1110,9 @@
       "generatedAt": "2026-11-19T21:35:10+09:00",
       "type": {
         "typeCode": "TYPE-07",
-        "typeName": "V라인 샤프",
-        "nameConfirmed": false,
-        "headline": "당신은 V라인 샤프 유형입니다",
+        "typeName": "날렵한 셔츠핏 댄디남",
+        "nameConfirmed": true,
+        "headline": "당신은 날렵한 셔츠핏 댄디남 유형입니다",
         "description": "또렷한 어깨선의 슬림한 체형과 입체적인 광대 라인이 어우러져, 댄디·스포티처럼 핏이 살아나는 스타일이 잘 어울리는 유형입니다.",
         "stylePoints": [
           "테일러드 재킷·트랙 재킷처럼 어깨선이 드러나는 아이템으로 V라인 강조",
@@ -1323,7 +1324,7 @@
   "success": true,
   "data": {
     "sessionId": "3f6c1e2a-8b4d-4c1f-9a7e-2d5b6c8e9f01",
-    "welcomeMessage": "안녕하세요! Moda 스타일 챗봇이에요. 분석 결과 'V라인 프레시' 유형(하트형 · 작은 역삼각형)으로 나왔어요. 추천받은 가르마 스타일이나 댄디 룩 연출법, 상황별 코디가 궁금하면 편하게 물어보세요.",
+    "welcomeMessage": "안녕하세요! Moda 스타일 챗봇이에요. 분석 결과 '산뜻한 청량 스포티' 유형(하트형 · 작은 역삼각형)으로 나왔어요. 추천받은 가르마 스타일이나 댄디 룩 연출법, 상황별 코디가 궁금하면 편하게 물어보세요.",
     "messages": [],
     "suggestedPrompts": [
       "가르마 스타일은 어떻게 연출하면 좋을까요?",
